@@ -40,7 +40,7 @@ A first-order Sugeno Adaptive Neuro-Fuzzy Inference System (ANFIS) approximates 
 | Train / validation / test samples | 932 / 200 / 199 |
 | Hybrid training | 100 epochs |
 
-![ANFIS architecture and training performance](images/anfis_training.png)
+![ANFIS training performance](images/anfis_training.png)
 
 #### Test-set accuracy
 
@@ -50,7 +50,9 @@ A first-order Sugeno Adaptive Neuro-Fuzzy Inference System (ANFIS) approximates 
 | RMSE | 0.0259 °C |
 | R² | 0.999999 |
 
-![ANFIS predictions and test errors](images/anfis_validation.png)
+![ANFIS predictions compared with the mathematical model](images/anfis_validation.png)
+
+![ANFIS prediction error on the test set](images/anfis_error.png)
 
 These metrics describe approximation of **calculated model data** in the studied operating range, not validation against measurements from an operating industrial furnace.
 
@@ -70,7 +72,7 @@ For a setpoint change from 350 to 355 °C:
 | Steady-state error, °C | ≈ 0 | ≈ 0 |
 | IAE, °C·s | 437.17 | 530.39 |
 
-![Setpoint tracking comparison](images/controller_setpoint.png)
+![PI and LQI response to a setpoint change](images/controller_setpoint1.png)
 
 Under the two studied disturbance scenarios:
 
@@ -79,7 +81,13 @@ Under the two studied disturbance scenarios:
 | Inlet temperature: 200 → 190 °C | 533.62 | 277.88 | 47.9% |
 | Feed flow: 2.5 → 2.6 kg/s | 366.58 | 161.47 | 56.0% |
 
-![Inlet temperature and feed flow disturbance responses](images/controller_disturbances.png)
+#### Inlet temperature disturbance
+
+![PI and LQI responses to an inlet temperature disturbance](images/controller_disturbance_t1.png)
+
+#### Feed mass flow disturbance
+
+![PI and LQI responses to a feed mass flow disturbance](images/controller_disturbance_gm.png)
 
 LQI provided faster temperature recovery and smaller deviations under the tested disturbances. For setpoint tracking, it settled 24.5% faster but had a 21.3% higher IAE than PI. These results demonstrate a trade-off rather than a universal advantage of either controller.
 
@@ -95,7 +103,13 @@ A software automation prototype was developed using:
 
 The normal and emergency operating modes were checked in S7-PLCSIM and WinCC Runtime Simulator.
 
-![HMI prototype in normal and emergency modes](images/plc_hmi.png)
+#### Normal operating mode
+
+![Operator HMI in normal operating mode](images/plc_hmi_OK.png)
+
+#### Emergency operating mode
+
+![Operator HMI in emergency operating mode](images/plc_hmi_emergency.png)
 
 The implemented PLC controller is **PI**. LQI was evaluated in simulation; its practical implementation requires state estimation. The prototype is intended for academic research and is not a validated industrial safety system.
 
@@ -109,6 +123,17 @@ The implemented PLC controller is **PI**. LQI was evaluated in simulation; its p
 Further work includes fuel-input calibration, validation against industrial data, and LQI implementation with a state estimator.
 
 The thesis also contains a startup concept, **«Піч.Детектив»**, for local analysis of furnace temperature deviations using archived process data.
+
+### Reproducing the research
+
+The repository includes the original MATLAB R2024a Live Scripts and source functions, the generated dataset in CSV and MAT formats, an exploratory Simulink model, and the original TIA Portal V20 PLC/HMI project.
+
+- [MATLAB research workflow](matlab/README.md) — heat balances, data generation, ANFIS training/evaluation, and PI/LQI comparison scripts.
+- [Data and static characteristics](matlab/dataset.csv) — 1,331 calculated operating points.
+- [MATLAB code previews](matlab/code-preview/) — read the code cells of the Live Scripts directly on GitHub.
+- [PLC/HMI project](tia-portal/README.md) — archive and opening instructions for TIA Portal V20.
+
+The numerical comparison Live Scripts are the reference for the thesis's reported PI/LQI results. The provided Simulink layout is exploratory; its LQI furnace state subsystem is incomplete. The ANFIS parameters are produced during training; no standalone trained FIS file was supplied.
 
 ### Tools and methods
 
@@ -142,21 +167,23 @@ MATLAB / Simulink · Fuzzy Logic Toolbox · Control System Toolbox · Heat balan
 
 Наведені показники характеризують точність апроксимації розрахункової фізико-математичної моделі, а не похибку за даними реальної промислової печі.
 
-[Структура й навчання ANFIS](images/anfis_training.png) · [Результати тестування](images/anfis_validation.png)
+[Навчання ANFIS](images/anfis_training.png) · [Результати тестування](images/anfis_validation.png) · [Похибка прогнозування](images/anfis_error.png)
 
 ### Дослідження PI- та LQI-регулювання
 
 Для зміни завдання з 350 до 355 °C час регулювання LQI менший на 24,5%, проте інтегральна абсолютна похибка (IAE) вища на 21,3% порівняно з PI. За збурень температури мазуту на вході (200 → 190 °C) та його витрати (2,5 → 2,6 кг/с) IAE для LQI зменшується відповідно на 47,9% і 56,0%.
 
-[Зміна завдання](images/controller_setpoint.png) · [Дія збурень](images/controller_disturbances.png)
+[Зміна завдання](images/controller_setpoint1.png) · [Збурення температури мазуту](images/controller_disturbance_t1.png) · [Збурення витрати мазуту](images/controller_disturbance_gm.png)
 
 ### Програмно-технічна реалізація
 
 Розроблено програмний макет системи автоматизації на базі Siemens SIMATIC S7-1200 CPU 1214C та операторської панелі KTP700 Basic PN. Реалізовано PI-регулювання, режими AUTO/MANUAL, масштабування аналогових сигналів, технологічні захисти та HMI. Перевірку виконано в S7-PLCSIM і WinCC Runtime Simulator.
 
-[Операторський інтерфейс](images/plc_hmi.png) · [Схема автоматизації (А1)](docs/automation_scheme_A1.pdf)
+[Нормальний режим HMI](images/plc_hmi_OK.png) · [Аварійний режим HMI](images/plc_hmi_emergency.png) · [Схема автоматизації (А1)](docs/automation_scheme_A1.pdf)
 
 LQI досліджено в імітаційному середовищі, але не реалізовано на ПЛК. Для подальшого впровадження необхідне оцінювання станів та перевірка за промисловими даними.
+
+Оригінальні файли MATLAB R2024a, розрахунковий датасет та інструкції з виконання досліджень наведено в [каталозі MATLAB](matlab/README.md). Вихідний проєкт контролера й HMI доступний в [каталозі TIA Portal V20](tia-portal/README.md). Схема Simulink є проміжною, а для відтворення наведених у дисертації порівнянь слід використовувати відповідні Live Scripts із врахуванням обмеження керувальної дії.
 
 У дисертації також розглянуто стартап-концепцію «Піч.Детектив» — застосунок локального аналізу температурних відхилень за архівними даними печі.
 
@@ -169,9 +196,11 @@ LQI досліджено в імітаційному середовищі, ал�
 | [Full master's thesis (UA)](docs/masters_thesis_full_ua.pdf) | Research, methods, results and appendices with MATLAB code excerpts |
 | [Defense presentation (UA)](docs/masters_thesis_presentation_ua.pdf) | Presentation of the research |
 | [Automation scheme (A1)](docs/automation_scheme_A1.pdf) | Detailed automation drawing |
-| [Figures](images/) | Selected figures and screenshots from the defense presentation |
+| [Figures](images/) | Research figures and normal/emergency HMI screenshots |
+| [MATLAB / Simulink](matlab/README.md) | Original research files, generated dataset, code previews, static plots, exploratory model |
+| [TIA Portal V20](tia-portal/README.md) | Editable PLC/HMI project archive and opening instructions |
 
-The PDFs include the research documentation and code excerpts. Original editable MATLAB/Simulink and TIA Portal project files are not included in this version.
+Original research files are preserved without code changes. The repository does not include automatically generated Simulink caches, S7-PLCSIM instance data, or duplicate/unfinished script drafts. The sources and data were checked structurally during repository preparation; the original simulations and PLC/HMI build were not executed again.
 
 ## Author
 
